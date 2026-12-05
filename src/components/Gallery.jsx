@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Section from './Section.jsx';
 import PhotoSphere from './PhotoSphere.jsx';
@@ -6,16 +6,53 @@ import { useLightbox } from '../context/LightboxContext.jsx';
 import { ArrowRightIcon, StarIcon, ZoomIcon } from './Icons.jsx';
 import { GALLERY_FILTERS, GALLERY_ITEMS } from '../data/gallery.js';
 
-/**
- * Lightbox payload — mirrors the original lbRender() caption
- * (".gcard-tag · .gcard-title") and image.
- */
-const LIGHTBOX_ITEMS = GALLERY_ITEMS.map((item) => ({
+const toLightboxPayload = (item) => ({
   src: item.img,
   alt: item.alt,
   title: item.title,
   tag: item.tag,
-}));
+});
+
+/**
+ * Lightbox payload across the entire archive — mirrors original lbRender()
+ * (".gcard-tag · .gcard-title") and image.
+ */
+const LIGHTBOX_ITEMS = GALLERY_ITEMS.map(toLightboxPayload);
+
+/**
+ * Keep the 3D PhotoSphere airy and 60fps by sampling up to 18 featured faces
+ * evenly across all categories while preserving each photo's Lightbox index.
+ */
+const SPHERE_MAX_FACES = 18;
+const SPHERE_ITEMS = (() => {
+  const byCat = {};
+  GALLERY_ITEMS.forEach((item, galleryIndex) => {
+    if (!byCat[item.cat]) byCat[item.cat] = [];
+    byCat[item.cat].push({ ...item, galleryIndex });
+  });
+
+  const picked = [];
+  const queues = Object.values(byCat);
+  let round = 0;
+  while (picked.length < SPHERE_MAX_FACES) {
+    let addedInRound = false;
+    for (const q of queues) {
+      if (picked.length >= SPHERE_MAX_FACES) break;
+      // Pick from newer real event uploads first when available in queue tail, mixed with opener
+      if (q.length > 0 && round < q.length) {
+        const pickIdx = round === 0 && q.length > 3 ? 3 : round === 1 && q.length > 6 ? q.length - 1 : round;
+        const candidate = q[Math.min(pickIdx, q.length - 1)];
+        if (!picked.some((p) => p.galleryIndex === candidate.galleryIndex)) {
+          picked.push(candidate);
+        }
+        addedInRound = true;
+      }
+    }
+    if (!addedInRound) break;
+    round += 1;
+  }
+  return picked;
+})();
 
 export default function Gallery() {
   const [filter, setFilter] = useState('all');
@@ -30,6 +67,28 @@ export default function Gallery() {
   const getFilterCount = (cat) => {
     if (cat === 'all') return GALLERY_ITEMS.length;
     return GALLERY_ITEMS.filter((item) => item.cat === cat).length;
+  };
+
+  const activeLightbox = useMemo(() => {
+    if (filter === 'all') return { items: LIGHTBOX_ITEMS, indices: null };
+    const filteredEntries = [];
+    const indexMap = new Map();
+    GALLERY_ITEMS.forEach((item, origIdx) => {
+      if (item.cat === filter) {
+        indexMap.set(origIdx, filteredEntries.length);
+        filteredEntries.push(toLightboxPayload(item));
+      }
+    });
+    return { items: filteredEntries, indices: indexMap };
+  }, [filter]);
+
+  const handleOpenCard = (origIndex) => {
+    if (activeLightbox.indices) {
+      const localIdx = activeLightbox.indices.get(origIndex) ?? 0;
+      openLightbox(activeLightbox.items, localIdx);
+    } else {
+      openLightbox(LIGHTBOX_ITEMS, origIndex);
+    }
   };
 
   return (
@@ -83,7 +142,13 @@ export default function Gallery() {
         </div>
 
         {/* ========== INTERACTIVE 3D PHOTO SPHERE ========== */}
-        <PhotoSphere items={GALLERY_ITEMS} onOpen={(index) => openLightbox(LIGHTBOX_ITEMS, index)} />
+        <PhotoSphere
+          items={SPHERE_ITEMS}
+          onOpen={(sphereIndex) => {
+            const target = SPHERE_ITEMS[sphereIndex];
+            openLightbox(LIGHTBOX_ITEMS, target ? target.galleryIndex : sphereIndex);
+          }}
+        />
 
         {/* ========== ARCHIVAL PHOTO CARDS ========== */}
         <div className="archive-head">
@@ -119,11 +184,11 @@ export default function Gallery() {
               tabIndex={0}
               aria-label={card.ariaLabel}
               key={card.title + '-' + index}
-              onClick={() => openLightbox(LIGHTBOX_ITEMS, index)}
+              onClick={() => handleOpenCard(index)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
                   event.preventDefault();
-                  openLightbox(LIGHTBOX_ITEMS, index);
+                  handleOpenCard(index);
                 }
               }}
             >
