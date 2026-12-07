@@ -69,8 +69,8 @@ export const HERO_SLIDES = [
 /** The full-bleed photo bands between the home-page sections. */
 export const PHOTO_BANDS = [
   { id: 'band-1', image: 'images/hero/rabat_hero_stage_panorama.jpg' },
-  { id: 'band-2', image: 'images/pavilion/rabat_royal_dining_chargha.jpg' },
-  { id: 'band-3', image: 'images/pavilion/rabat_hall_buffet_dining.jpg' },
+  { id: 'band-2', image: 'images/hero/rabat_hero_palace_dining.jpg' },
+  { id: 'band-3', image: 'images/gallery/walima/walima-15.webp' },
 ];
 
 /** #hallmarks — the three palace statistics. */
