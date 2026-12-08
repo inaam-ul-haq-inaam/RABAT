@@ -1,6 +1,6 @@
 /**
  * #galleryGrid — all archival event cards (drives both .gcard markup, filter chips, and lightbox)
- * (drives both .gcard markup, the filter chips and the 3D sphere faces).
+ * (drives both .gcard markup, the filter chips and the coverflow slides).
  */
 export const GALLERY_FILTERS = [
   { value: 'all', label: 'All Events' },

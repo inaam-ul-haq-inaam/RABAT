@@ -13,7 +13,7 @@ import { normalizeLegacyHash } from './lib/navigation.js';
 normalizeLegacyHash();
 
 // No StrictMode: the ported DOM effects (page-enter fade, 94% reveal queue,
-// sphere rAF loop) are intentionally single-initialised, exactly as in main.js.
+// coverflow autoplay) are intentionally single-initialised, exactly as in main.js.
 createRoot(document.getElementById('root')).render(
   <HashRouter>
     <ThemeProvider>

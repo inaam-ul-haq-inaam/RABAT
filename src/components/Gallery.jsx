@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Section from './Section.jsx';
-import PhotoSphere from './PhotoSphere.jsx';
+import PhotoCoverflow from './PhotoCoverflow.jsx';
 import { useLightbox } from '../context/LightboxContext.jsx';
 import { ArrowRightIcon, StarIcon, ZoomIcon } from './Icons.jsx';
 import { GALLERY_FILTERS, GALLERY_ITEMS } from '../data/gallery.js';
@@ -20,11 +20,11 @@ const toLightboxPayload = (item) => ({
 const LIGHTBOX_ITEMS = GALLERY_ITEMS.map(toLightboxPayload);
 
 /**
- * Keep the 3D PhotoSphere airy and 60fps by sampling up to 18 featured faces
+ * Keep the coverflow airy and 60fps by sampling up to 18 featured slides
  * evenly across all categories while preserving each photo's Lightbox index.
  */
-const SPHERE_MAX_FACES = 18;
-const SPHERE_ITEMS = (() => {
+const SHOWCASE_MAX_SLIDES = 18;
+const SHOWCASE_ITEMS = (() => {
   const byCat = {};
   GALLERY_ITEMS.forEach((item, galleryIndex) => {
     if (!byCat[item.cat]) byCat[item.cat] = [];
@@ -34,10 +34,10 @@ const SPHERE_ITEMS = (() => {
   const picked = [];
   const queues = Object.values(byCat);
   let round = 0;
-  while (picked.length < SPHERE_MAX_FACES) {
+  while (picked.length < SHOWCASE_MAX_SLIDES) {
     let addedInRound = false;
     for (const q of queues) {
-      if (picked.length >= SPHERE_MAX_FACES) break;
+      if (picked.length >= SHOWCASE_MAX_SLIDES) break;
       // Pick from newer real event uploads first when available in queue tail, mixed with opener
       if (q.length > 0 && round < q.length) {
         const pickIdx = round === 0 && q.length > 3 ? 3 : round === 1 && q.length > 6 ? q.length - 1 : round;
@@ -110,13 +110,13 @@ export default function Gallery() {
               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
               <circle cx="12" cy="13" r="4" />
             </svg>
-            INTERACTIVE 3D SPHERE SHOWCASE &bull; REAL EVENT ARCHIVES
+            INTERACTIVE COVERFLOW SHOWCASE &bull; REAL EVENT ARCHIVES
           </span>
           <h2 className="gallery-title" id="gallery-title">
             Rabat Event Gallery
           </h2>
           <p className="gallery-body">
-            Drag and spin the interactive 3D sphere to explore live photographs from Lahore's most distinguished
+            Slide through the interactive coverflow to explore live photographs from Lahore's most distinguished
             Barats, Walimas, Mehndis, and Royal banquets hosted in Hall 16.
           </p>
         </header>
@@ -141,12 +141,12 @@ export default function Gallery() {
           </div>
         </div>
 
-        {/* ========== INTERACTIVE 3D PHOTO SPHERE ========== */}
-        <PhotoSphere
-          items={SPHERE_ITEMS}
-          onOpen={(sphereIndex) => {
-            const target = SPHERE_ITEMS[sphereIndex];
-            openLightbox(LIGHTBOX_ITEMS, target ? target.galleryIndex : sphereIndex);
+        {/* ========== INTERACTIVE COVERFLOW ========== */}
+        <PhotoCoverflow
+          items={SHOWCASE_ITEMS}
+          onOpen={(slideIndex) => {
+            const target = SHOWCASE_ITEMS[slideIndex];
+            openLightbox(LIGHTBOX_ITEMS, target ? target.galleryIndex : slideIndex);
           }}
         />
 
