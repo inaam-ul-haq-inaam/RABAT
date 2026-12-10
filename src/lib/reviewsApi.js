@@ -1,25 +1,37 @@
 /**
- * Live reviews transport — Google Sheets Apps Script web app.
+ * Live reviews transport — Supabase REST API (PostgREST).
  *
- *   GET  → { ok, reviews: [...] }   approved reviews, newest first
- *   POST → review is appended to the Sheet as Status = "pending"
+ *   GET  /rest/v1/reviews?status=eq.approved → approved reviews, newest first
+ *   POST /rest/v1/reviews                   → new row as status = 'pending'
  *
- * The POST body is sent as text/plain on purpose: Apps Script web apps cannot
- * answer the CORS preflight (OPTIONS) that a application/json body triggers.
+ * RLS (see supabase/schema.sql) guarantees visitors can only READ approved
+ * rows and can only INSERT with status 'pending' — the anon key alone is safe.
  *
- * Config: VITE_REVIEWS_API_URL = the Apps Script /exec URL
+ * Config (both required):
+ *   VITE_SUPABASE_URL       https://xxxx.supabase.co
+ *   VITE_SUPABASE_ANON_KEY  eyJ...
  *   - Vercel: Settings ▸ Environment Variables, then redeploy
  *   - local:  .env.local
- * Without it the site keeps working with the static testimonials + localStorage.
+ * Without them the site keeps working with the static testimonials + localStorage.
  */
-const API_URL = (import.meta.env.VITE_REVIEWS_API_URL || '').trim();
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
 
 const CACHE_KEY = 'rabat_reviews_cache';
 const FALLBACK_IMG = 'images/pavilion/rabat_grand_hall_hero_1790426090821.webp';
 
-export const reviewsApiConfigured = () => API_URL.length > 0;
+export const reviewsApiConfigured = () => Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
-/** Sheet row → testimonial slide shape used by the carousel. */
+function apiHeaders(extra) {
+  return {
+    apikey: SUPABASE_ANON_KEY,
+    Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
+    'Content-Type': 'application/json',
+    ...(extra || {}),
+  };
+}
+
+/** Supabase row → testimonial slide shape used by the carousel. */
 export function toSlide(row) {
   const event = row.event || 'GUEST REVIEW';
   return {
@@ -28,7 +40,7 @@ export function toSlide(row) {
     event: event,
     date: row.date || 'Recent',
     rating: Math.min(5, Math.max(1, Number(row.rating) || 5)),
-    quote: row.message || row.quote || '',
+    quote: row.message || '',
     avatar: 'users',
     img: FALLBACK_IMG,
     alt: event + ' at Rabat Hall',
@@ -56,22 +68,23 @@ function writeCache(slides) {
 }
 
 /**
- * Approved reviews from the Sheet. Falls back to the last successful fetch
- * (localStorage cache) when the network or Apps Script is unavailable, so the
- * carousel never goes empty on a flaky connection.
+ * Approved reviews from Supabase. Falls back to the last successful fetch
+ * (localStorage cache) when the network is unavailable, so the carousel
+ * never goes empty on a flaky connection.
  */
 export async function fetchApprovedReviews() {
   if (!reviewsApiConfigured()) return [];
 
   try {
-    const res = await fetch(API_URL + (API_URL.includes('?') ? '&' : '?') + 't=' + Date.now(), {
-      cache: 'no-store',
-    });
+    const endpoint =
+      SUPABASE_URL +
+      '/rest/v1/reviews?status=eq.approved&order=created_at.desc&select=*';
+    const res = await fetch(endpoint, { headers: apiHeaders(), cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    const rows = Array.isArray(data) ? data : data && Array.isArray(data.reviews) ? data.reviews : [];
-    const slides = rows.filter((row) => row && row.name && (row.message || row.quote)).map(toSlide);
-    if (rows.length) writeCache(slides);
+    const rows = await res.json();
+    if (!Array.isArray(rows)) throw new Error('Unexpected response shape');
+    const slides = rows.filter((row) => row && row.name && row.message).map(toSlide);
+    if (slides.length) writeCache(slides);
     return slides;
   } catch (err) {
     const cached = readCache();
@@ -80,26 +93,34 @@ export async function fetchApprovedReviews() {
   }
 }
 
-/** Sends a new review to the Sheet (Status = pending until approved). */
+/** Sends a new review to Supabase (lands as status = pending until approved). */
 export async function submitReview(review) {
   if (!reviewsApiConfigured()) return { ok: false, offline: true };
 
   try {
-    const res = await fetch(API_URL, {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/reviews', {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      headers: apiHeaders({ Prefer: 'return=minimal' }),
       body: JSON.stringify({
         name: review.name,
         event: review.event,
         date: review.date,
         rating: review.rating,
-        quote: review.quote,
-        website: '', // honeypot — bots fill hidden fields, humans never see it
+        message: review.quote,
+        status: 'pending',
       }),
     });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    return { ok: data.ok !== false, error: data.error };
+    if (!res.ok && res.status !== 201) {
+      let detail = 'HTTP ' + res.status;
+      try {
+        const err = await res.json();
+        if (err && err.message) detail = err.message;
+      } catch (ignore) {
+        /* non-JSON error body */
+      }
+      return { ok: false, error: detail };
+    }
+    return { ok: true };
   } catch (err) {
     return { ok: false, error: String(err && err.message ? err.message : err) };
   }
