@@ -5,12 +5,16 @@ import './FloatingReviewBadge.css';
 
 export default function FloatingReviewBadge() {
   const location = useLocation();
-  const { openReviewModal } = useReviewModal();
+  const { openReviewModal, ratingSummary } = useReviewModal();
 
   // Hide review badge on Menu page to keep interface clean
   if (location.pathname === '/menu' || location.pathname.startsWith('/menu')) {
     return null;
   }
+
+  /* live average once the Sheet has approved reviews, else the classic 4.9 */
+  const score = (ratingSummary.count ? ratingSummary.average : 4.9).toFixed(1);
+  const scoreLabel = ratingSummary.count > 0 ? `${score} (${ratingSummary.count})` : score;
 
   return (
     <aside className="floating-review-badge-wrap" aria-label="Guest reviews and feedback">
@@ -23,7 +27,7 @@ export default function FloatingReviewBadge() {
       >
         <div className="frb-rating-chip">
           <Star size={15} fill="#F59E0B" color="#F59E0B" />
-          <span className="frb-score">4.9</span>
+          <span className="frb-score">{scoreLabel}</span>
         </div>
 
         <div className="frb-label-box">

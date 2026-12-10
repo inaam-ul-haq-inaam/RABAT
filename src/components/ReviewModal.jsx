@@ -252,10 +252,11 @@ export default function ReviewModal({ isOpen, onClose, onSubmitReview }) {
             <div className="review-success-crest" aria-hidden="true">
               <CheckCircle2 size={42} strokeWidth={2.2} />
             </div>
-            <span className="review-success-eyebrow">REVIEW PUBLISHED</span>
+            <span className="review-success-eyebrow">REVIEW RECEIVED</span>
             <h3 className="review-success-title">Thank You, {name}!</h3>
             <p className="review-success-sub">
-              Your 5-star review has been successfully added to Rabat Hall's live guest reviews.
+              Your {rating}-star review has been received and will appear in Rabat Hall&rsquo;s live
+              guest reviews once it is approved by our team.
             </p>
 
             <div className="review-success-actions">

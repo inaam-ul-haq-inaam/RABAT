@@ -26,8 +26,9 @@ const AVATAR_ICONS = {
 };
 
 export default function Testimonials() {
-  const { openReviewModal, userReviews } = useReviewModal();
-  const allSlides = [...userReviews, ...TESTIMONIALS];
+  const { openReviewModal, userReviews, remoteReviews, ratingSummary } = useReviewModal();
+  /* live Sheet reviews first (newest), then this device's drafts, then the classics */
+  const allSlides = [...remoteReviews, ...userReviews, ...TESTIMONIALS];
   const total = allSlides.length;
   const [currentIdx, setCurrentIdx] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -66,15 +67,24 @@ export default function Testimonials() {
         <div className="testi-header">
           <div className="testi-header-top-row">
             <div className="testi-rating-badge">
-              <div className="testi-stars-row" aria-label="5 star rating">
-                <Star size={16} fill="#F59E0B" color="#F59E0B" />
-                <Star size={16} fill="#F59E0B" color="#F59E0B" />
-                <Star size={16} fill="#F59E0B" color="#F59E0B" />
-                <Star size={16} fill="#F59E0B" color="#F59E0B" />
-                <Star size={16} fill="#F59E0B" color="#F59E0B" />
+              <div
+                className="testi-stars-row"
+                aria-label={`${ratingSummary.count ? ratingSummary.average : 4.9} star rating`}
+              >
+                {Array.from({ length: Math.round(ratingSummary.count ? ratingSummary.average : 4.9) }).map(
+                  (_, starIdx) => (
+                    <Star key={'star-' + starIdx} size={16} fill="#F59E0B" color="#F59E0B" />
+                  ),
+                )}
               </div>
               <span className="testi-rating-text">
-                <strong>4.9 / 5.0</strong> &bull; Google Verified Host Reviews
+                <strong>
+                  {(ratingSummary.count ? ratingSummary.average : 4.9).toFixed(1)} / 5.0
+                </strong>{' '}
+                &bull;{' '}
+                {ratingSummary.count > 0
+                  ? `${ratingSummary.count} Verified Host Review${ratingSummary.count === 1 ? '' : 's'}`
+                  : 'Google Verified Host Reviews'}
               </span>
             </div>
 
