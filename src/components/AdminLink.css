@@ -1,0 +1,21 @@
+/* Footer "Admin Login" link — kept out of the approved style.css so that file stays byte-for-byte unchanged */
+
+.footer-admin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 760px) {
+  /* own line under the legal links, clear of the fixed review badge */
+  .footer-admin-link {
+    flex: 1 0 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .r-legal-links {
+    padding-bottom: 4.25rem;
+  }
+}

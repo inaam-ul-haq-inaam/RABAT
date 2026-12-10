@@ -18,6 +18,7 @@ import GalleryPage from './pages/GalleryPage.jsx';
 import ServicesPage from './pages/ServicesPage.jsx';
 import MenuPage from './pages/MenuPage.jsx';
 import ReservePage from './pages/ReservePage.jsx';
+import AdminPage from './pages/AdminPage.jsx';
 
 const PAGE_TITLES = {
   '/': 'Rabat Hall — Top Banquet Hall In Lahore | Moroccan Luxury Venue',
@@ -29,6 +30,7 @@ const PAGE_TITLES = {
   '/gallery': 'Photo Gallery & 3D Tour — Rabat Hall',
   '/hallplan': 'Hall Blueprint & Capacity — Rabat Hall',
   '/reserve': 'Reserve Your Event Date — Rabat Hall',
+  '/admin': 'Reviews Admin — Rabat Banquet Hall',
 };
 
 export default function App() {
@@ -61,6 +63,17 @@ export default function App() {
     }
     window.scrollTo(0, 0);
   }, [location.key]);
+
+  /* the admin panel is a private tool: no navbar, footer, popups or splash */
+  const isAdmin = location.pathname === '/admin';
+  if (isAdmin) {
+    return (
+      <Routes>
+        <Route path="/admin" element={<AdminPage />} />
+        <Route path="*" element={<Navigate to="/admin" replace />} />
+      </Routes>
+    );
+  }
 
   return (
     <>

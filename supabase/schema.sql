@@ -4,9 +4,11 @@
  * Run ONCE in: Supabase Dashboard ▸ SQL Editor ▸ New query ▸ paste ▸ Run
  *
  * Contains:
- *   1. reviews        — live guest reviews (public submit → pending → approved)
+ *   1. reviews        — live guest reviews (public submit → auto-approved)
  *   2. gallery_images — foundation for the future gallery admin panel
  *   3. storage bucket — where the admin panel will upload gallery images
+ *   4. privileges     — table grants for anon / authenticated
+ *   5. admin panel    — auto-approve + logged-in read/delete for /admin
  *
  * After running: Dashboard ▸ Settings ▸ API ▸ copy Project URL + anon key
  * into Vercel env vars (see supabase/README.md).
@@ -24,7 +26,7 @@ create table if not exists public.reviews (
   date       text not null default 'Recent',
   rating     int  not null default 5 check (rating between 1 and 5),
   message    text not null check (char_length(btrim(message)) between 10 and 1200),
-  status     text not null default 'pending'
+  status     text not null default 'approved'
              check (status in ('pending', 'approved', 'rejected'))
 );
 
@@ -38,13 +40,13 @@ drop policy if exists "reviews_public_read" on public.reviews;
 create policy "reviews_public_read" on public.reviews
   for select using (status = 'approved');
 
--- Anyone can submit, but only as 'pending' — nobody can self-approve,
--- and there is no public UPDATE/DELETE policy, so visitors can never
--- touch existing rows. Moderation happens in the Supabase dashboard
--- (Table Editor ▸ reviews ▸ set status = approved), which bypasses RLS.
+-- Anyone can submit, and new reviews are auto-approved (live at once).
+-- There is no public UPDATE/DELETE policy, so a visitor can never touch
+-- existing rows or hide a review. Deleting is done in the /admin panel
+-- (logged-in) or in the Supabase dashboard.
 drop policy if exists "reviews_public_insert" on public.reviews;
 create policy "reviews_public_insert" on public.reviews
-  for insert with check (status = 'pending');
+  for insert to anon with check (status = 'approved');
 
 
 -- ============================================================================
@@ -96,3 +98,38 @@ create policy "gallery_storage_admin_insert" on storage.objects
 drop policy if exists "gallery_storage_admin_delete" on storage.objects;
 create policy "gallery_storage_admin_delete" on storage.objects
   for delete using (bucket_id = 'gallery' and auth.role() = 'authenticated');
+
+
+-- ============================================================================
+-- 4. PRIVILEGES (required)
+--    RLS policies alone are not enough: the anon / authenticated roles also
+--    need table GRANTs, otherwise every request fails with
+--    401 "permission denied for table reviews".
+-- ============================================================================
+grant usage on schema public to anon, authenticated;
+
+-- Visitors: read approved reviews (RLS filters) and add pending ones.
+grant select, insert on public.reviews to anon;
+grant select, insert, update, delete on public.reviews to authenticated;
+
+-- Visitors: read published gallery images; admin (logged in) can manage.
+grant select on public.gallery_images to anon;
+grant select, insert, update, delete on public.gallery_images to authenticated;
+
+
+-- ============================================================================
+-- 5. ADMIN PANEL (/admin) — auto-approve + logged-in read/delete
+--    Run this part again on a project that was created before the panel.
+-- ============================================================================
+-- New reviews are live at once, so no manual approval step is needed.
+alter table public.reviews alter column status set default 'approved';
+
+drop policy if exists "reviews_public_insert" on public.reviews;
+create policy "reviews_public_insert" on public.reviews
+  for insert to anon with check (status = 'approved');
+
+-- A logged-in admin (Supabase Auth user) reads every row and may delete.
+-- RLS still blocks visitors: they stay on the read-approved policy above.
+drop policy if exists "reviews_admin_all" on public.reviews;
+create policy "reviews_admin_all" on public.reviews
+  for all to authenticated using (true) with check (true);

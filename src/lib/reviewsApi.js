@@ -2,10 +2,11 @@
  * Live reviews transport — Supabase REST API (PostgREST).
  *
  *   GET  /rest/v1/reviews?status=eq.approved → approved reviews, newest first
- *   POST /rest/v1/reviews                   → new row as status = 'pending'
+ *   POST /rest/v1/reviews                   → new row, auto-approved (live at once)
  *
  * RLS (see supabase/schema.sql) guarantees visitors can only READ approved
- * rows and can only INSERT with status 'pending' — the anon key alone is safe.
+ * rows and can only INSERT with status 'approved'. Deleting (the admin panel)
+ * needs a logged-in session, so the anon key alone is safe.
  *
  * Config (both required):
  *   VITE_SUPABASE_URL       https://xxxx.supabase.co
@@ -93,7 +94,7 @@ export async function fetchApprovedReviews() {
   }
 }
 
-/** Sends a new review to Supabase (lands as status = pending until approved). */
+/** Sends a new review to Supabase. Reviews are auto-approved, so it is live at once. */
 export async function submitReview(review) {
   if (!reviewsApiConfigured()) return { ok: false, offline: true };
 
@@ -107,7 +108,7 @@ export async function submitReview(review) {
         date: review.date,
         rating: review.rating,
         message: review.quote,
-        status: 'pending',
+        status: 'approved',
       }),
     });
     if (!res.ok && res.status !== 201) {

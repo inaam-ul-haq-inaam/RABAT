@@ -1,8 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
+import { Lock } from 'lucide-react';
 import SectionLink from './SectionLink.jsx';
 import { PhoneIcon, PinIcon, WhatsAppIcon } from './Icons.jsx';
 import { useContactModal } from '../context/ContactModalContext.jsx';
 import { CONTACT_NUMBERS } from '../data/contact.js';
+import './AdminLink.css';
 
 const EXPERIENCE_LINKS = [
   { to: 'hero', label: 'The Grand Hall' },
@@ -338,6 +340,10 @@ export default function Footer() {
             <Link to="/">Terms of Service</Link>
             <span className="r-pipe">|</span>
             <Link to="/">Sitemap</Link>
+            <span className="r-pipe">|</span>
+            <Link to="/admin" className="footer-admin-link" title="Owner / staff login">
+              <Lock size={12} aria-hidden="true" /> Admin Login
+            </Link>
           </div>
         </div>
       </div>

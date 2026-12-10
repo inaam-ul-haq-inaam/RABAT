@@ -1,0 +1,304 @@
+/* ==========================================================================
+   Admin panel — reviews (login + list + delete)
+   Same burgundy / gold language as the rest of the site.
+   ========================================================================== */
+
+.admin-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(212, 175, 55, 0.10), transparent 55%),
+    linear-gradient(170deg, #1a0f12 0%, #140b0d 60%, #0d0708 100%);
+  color: var(--color-on-dark, #FAF8F5);
+  padding: 2.5rem 1.25rem 4rem;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.admin-login {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-card {
+  width: min(100%, 420px);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 20px;
+  padding: 2rem 1.6rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.admin-crest {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 0.9rem;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: rgba(212, 175, 55, 0.08);
+  color: var(--color-gold-light, #F0D98C);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.9rem;
+  line-height: 1.15;
+  font-weight: 600;
+  margin: 0;
+  text-align: center;
+  color: var(--color-gold-light, #F0D98C);
+}
+
+.admin-sub {
+  margin: 0.35rem 0 1.4rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: rgba(250, 248, 245, 0.62);
+}
+
+.admin-label {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(250, 248, 245, 0.55);
+  margin: 0 0 0.4rem;
+}
+
+.admin-field {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(250, 248, 245, 0.14);
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+  margin-bottom: 1rem;
+  color: rgba(250, 248, 245, 0.55);
+}
+
+.admin-field:focus-within {
+  border-color: rgba(212, 175, 55, 0.6);
+}
+
+.admin-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-on-dark, #FAF8F5);
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+
+.admin-field input::placeholder {
+  color: rgba(250, 248, 245, 0.35);
+}
+
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+}
+
+.admin-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.admin-btn-primary {
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.75rem 1.1rem;
+  background: var(--color-gold, #D4AF37);
+  color: #2a1206;
+}
+
+.admin-btn-primary:hover:not(:disabled) {
+  background: var(--color-gold-light, #F0D98C);
+}
+
+.admin-btn-ghost {
+  background: transparent;
+  border-color: rgba(212, 175, 55, 0.4);
+  color: var(--color-gold-light, #F0D98C);
+}
+
+.admin-btn-ghost:hover:not(:disabled) {
+  background: rgba(212, 175, 55, 0.12);
+}
+
+.admin-btn-danger {
+  background: rgba(180, 50, 50, 0.16);
+  border-color: rgba(220, 90, 90, 0.5);
+  color: #f3c9c9;
+}
+
+.admin-btn-danger:hover:not(:disabled) {
+  background: rgba(180, 50, 50, 0.32);
+}
+
+.admin-alert {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  margin: 0 0 1rem;
+}
+
+.admin-alert-error {
+  background: rgba(170, 45, 45, 0.18);
+  border: 1px solid rgba(220, 90, 90, 0.4);
+  color: #f2c4c4;
+}
+
+/* ---------- panel ---------- */
+.admin-panel {
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.admin-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.4rem;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+.admin-topbar .admin-title,
+.admin-topbar .admin-sub {
+  text-align: left;
+}
+
+.admin-topbar .admin-sub {
+  margin: 0.3rem 0 0;
+}
+
+.admin-topbar-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.admin-empty {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: rgba(250, 248, 245, 0.55);
+  font-size: 0.9rem;
+}
+
+.admin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.admin-review {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(250, 248, 245, 0.1);
+  border-radius: 16px;
+  padding: 1.1rem 1.2rem 1rem;
+}
+
+.admin-review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.admin-review-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+
+.admin-badge {
+  display: inline-block;
+  margin-left: 0.55rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  vertical-align: middle;
+}
+
+.admin-badge-approved {
+  background: rgba(80, 160, 110, 0.18);
+  border-color: rgba(110, 200, 145, 0.5);
+  color: #a9e5c0;
+}
+
+.admin-badge-pending {
+  background: rgba(212, 175, 55, 0.16);
+  border-color: rgba(212, 175, 55, 0.45);
+  color: var(--color-gold-light, #F0D98C);
+}
+
+.admin-badge-rejected {
+  background: rgba(170, 45, 45, 0.18);
+  border-color: rgba(220, 90, 90, 0.4);
+  color: #f2c4c4;
+}
+
+.admin-stars {
+  display: inline-flex;
+  gap: 0.12rem;
+  color: rgba(212, 175, 55, 0.3);
+}
+
+.admin-stars .is-on {
+  color: var(--color-gold, #D4AF37);
+}
+
+.admin-review-meta {
+  margin: 0.5rem 0 0.55rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(250, 248, 245, 0.45);
+}
+
+.admin-review-message {
+  margin: 0 0 0.9rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: rgba(250, 248, 245, 0.86);
+  white-space: pre-wrap;
+}
+
+@media (max-width: 560px) {
+  .admin-page {
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  .admin-topbar-actions {
+    width: 100%;
+  }
+
+  .admin-topbar-actions .admin-btn {
+    flex: 1;
+  }
+}
