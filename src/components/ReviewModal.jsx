@@ -21,6 +21,16 @@ const RATING_LABELS = {
   1: '⭐ Needs Improvement (1 / 5)',
 };
 
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatMonthValue(value) {
+  // value is "YYYY-MM" from <input type="month">
+  const [y, m] = value.split('-');
+  const idx = parseInt(m, 10) - 1;
+  const name = MONTH_NAMES[idx] || m;
+  return `${name} ${y}`;
+}
+
 export default function ReviewModal({ isOpen, onClose, onSubmitReview }) {
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
@@ -72,14 +82,19 @@ export default function ReviewModal({ isOpen, onClose, onSubmitReview }) {
       setError('Please write at least a few words (10+ characters) about your experience.');
       return;
     }
+    if (!date) {
+      setError('Please select the month of your event.');
+      return;
+    }
 
     setError('');
+    const formattedDate = formatMonthValue(date);
     const newReview = {
       name: name.trim(),
-      event: `${eventType.toUpperCase()} · ${date.trim() ? date.trim().toUpperCase() : 'VERIFIED HOST'}`,
+      event: `${eventType.toUpperCase()} · ${formattedDate.toUpperCase()}`,
       quote: message.trim(),
       rating,
-      date: date.trim() || 'Recent',
+      date: formattedDate,
       avatar: 'users',
       isCustomUserReview: true,
       img: 'images/pavilion/rabat_grand_hall_hero_1790426090821.webp',
@@ -199,15 +214,15 @@ export default function ReviewModal({ isOpen, onClose, onSubmitReview }) {
 
                 <div className="review-field-group">
                   <label htmlFor="reviewDate" className="review-form-label">
-                    DATE / MONTH (OPTIONAL)
+                    EVENT MONTH <span className="review-required">*</span>
                   </label>
                   <input
                     id="reviewDate"
-                    type="text"
+                    type="month"
                     className="review-input"
-                    placeholder="e.g., Oct 2026"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
+                    required
                   />
                 </div>
               </div>
