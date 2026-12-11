@@ -100,3 +100,15 @@
     animation: none !important;
   }
 }
+
+/* Show the top review headline on mobile too (style.css hides it there) */
+@media (max-width: 900px) {
+  .announcement-bar { display: block !important; }
+  :root { --nav-h: 144px !important; }
+  .nav-inner { min-height: 114px; }
+}
+@media (max-width: 680px) {
+  .announcement-bar { display: block !important; }
+  :root { --nav-h: 104px !important; }
+  .navbar { height: auto; }
+}

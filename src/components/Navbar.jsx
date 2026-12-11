@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import SectionLink from './SectionLink.jsx';
 import { ArrowUpRightIcon } from './Icons.jsx';
 import { PhoneCall } from 'lucide-react';
 import { useContactModal } from '../context/ContactModalContext.jsx';
+import { useReviewModal } from '../context/ReviewModalContext.jsx';
+import { TESTIMONIALS } from '../data/testimonials.js';
 import './Navbar.css';
 
-const ANNOUNCEMENTS = [
+const FALLBACK_ANNOUNCEMENTS = [
   'RABAT HALL — TOP BANQUET HALL IN LAHORE',
   'TOP CATERING BY TIME & TASTE CATERING',
   'EXTRA ORDINARY BANQUET SERVICES • HALL 16',
@@ -25,7 +27,21 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const { openContactModal } = useContactModal();
+  const { remoteReviews, userReviews } = useReviewModal();
   const navRef = useRef(null);
+
+  /* ---- reviews become the scrolling top headline; click opens the reviews page ---- */
+  const announcementItems = useMemo(() => {
+    const slides = [...remoteReviews, ...userReviews, ...TESTIMONIALS];
+    if (!slides.length) {
+      return FALLBACK_ANNOUNCEMENTS.map((text) => ({ key: text, text, to: '/reviews' }));
+    }
+    return slides.slice(0, 12).map((slide, index) => ({
+      key: (slide.id || slide.name) + '-' + index,
+      text: '★ ' + (slide.rating || 5) + '  ' + slide.quote + ' — ' + slide.name,
+      to: '/reviews',
+    }));
+  }, [remoteReviews, userReviews]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -91,20 +107,30 @@ export default function Navbar() {
     <header className="navbar" id="navbar" role="banner" ref={navRef}>
       <div className="announcement-bar">
         <div className="announcement-inner container">
-          <div className="announcement-ticker" role="region" aria-label="Rabat announcements">
+          <div className="announcement-ticker" role="region" aria-label="Rabat reviews">
             <div className="announcement-track">
               <div className="announcement-group">
-                {ANNOUNCEMENTS.map((text, i) => (
-                  <span className="announcement-item" key={'a' + i}>
-                    {text}
-                  </span>
+                {announcementItems.map((item) => (
+                  <Link
+                    className="announcement-item"
+                    key={'a' + item.key}
+                    to={item.to}
+                    title="Open all reviews"
+                  >
+                    {item.text}
+                  </Link>
                 ))}
               </div>
               <div className="announcement-group" aria-hidden="true">
-                {ANNOUNCEMENTS.map((text, i) => (
-                  <span className="announcement-item" key={'b' + i}>
-                    {text}
-                  </span>
+                {announcementItems.map((item) => (
+                  <Link
+                    className="announcement-item"
+                    key={'b' + item.key}
+                    to={item.to}
+                    tabIndex={-1}
+                  >
+                    {item.text}
+                  </Link>
                 ))}
               </div>
             </div>

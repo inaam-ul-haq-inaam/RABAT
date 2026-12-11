@@ -18,6 +18,7 @@ import GalleryPage from './pages/GalleryPage.jsx';
 import ServicesPage from './pages/ServicesPage.jsx';
 import MenuPage from './pages/MenuPage.jsx';
 import ReservePage from './pages/ReservePage.jsx';
+import ReviewsPage from './pages/ReviewsPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 
 const PAGE_TITLES = {
@@ -30,6 +31,7 @@ const PAGE_TITLES = {
   '/gallery': 'Photo Gallery & 3D Tour — Rabat Hall',
   '/hallplan': 'Hall Blueprint & Capacity — Rabat Hall',
   '/reserve': 'Reserve Your Event Date — Rabat Hall',
+  '/reviews': 'Client Reviews & Verified Wedding Stories — Rabat Hall',
   '/admin': 'Reviews Admin — Rabat Banquet Hall',
 };
 
@@ -92,6 +94,7 @@ export default function App() {
           <Route path="/other-services" element={<ServicesPage />} />
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/reserve" element={<ReservePage />} />
+          <Route path="/reviews" element={<ReviewsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
