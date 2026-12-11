@@ -23,12 +23,13 @@ const RATING_LABELS = {
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-function formatMonthValue(value) {
-  // value is "YYYY-MM" from <input type="month">
-  const [y, m] = value.split('-');
+function formatDateValue(value) {
+  // value is "YYYY-MM-DD" from <input type="date">
+  const [y, m, d] = value.split('-');
   const idx = parseInt(m, 10) - 1;
   const name = MONTH_NAMES[idx] || m;
-  return `${name} ${y}`;
+  const day = parseInt(d, 10);
+  return `${name} ${day}, ${y}`;
 }
 
 export default function ReviewModal({ isOpen, onClose, onSubmitReview }) {
@@ -83,12 +84,12 @@ export default function ReviewModal({ isOpen, onClose, onSubmitReview }) {
       return;
     }
     if (!date) {
-      setError('Please select the month of your event.');
+      setError('Please select the date of your event.');
       return;
     }
 
     setError('');
-    const formattedDate = formatMonthValue(date);
+    const formattedDate = formatDateValue(date);
     const newReview = {
       name: name.trim(),
       event: `${eventType.toUpperCase()} · ${formattedDate.toUpperCase()}`,
@@ -214,11 +215,11 @@ export default function ReviewModal({ isOpen, onClose, onSubmitReview }) {
 
                 <div className="review-field-group">
                   <label htmlFor="reviewDate" className="review-form-label">
-                    EVENT MONTH <span className="review-required">*</span>
+                    EVENT DATE <span className="review-required">*</span>
                   </label>
                   <input
                     id="reviewDate"
-                    type="month"
+                    type="date"
                     className="review-input"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
