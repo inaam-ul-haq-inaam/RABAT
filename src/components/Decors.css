@@ -91,9 +91,9 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  color: #ffffff !important;
+  background: rgba(168, 130, 52, 0.12);
+  border: 1px solid rgba(168, 130, 52, 0.45);
+  color: #1A1816 !important;
   border-radius: 9999px;
   padding: 9px 12px;
   font-family: 'Inter', sans-serif;
@@ -101,6 +101,27 @@
   font-weight: 600;
   text-decoration: none;
   transition: all 0.2s ease;
+}
+
+.btn-theme-call:hover {
+  background: rgba(168, 130, 52, 0.22);
+  border-color: #A88234;
+  color: #1A1816 !important;
+}
+
+/* Keep the wide card content from overlapping its image */
+.theme-card--wide .theme-wide-grid {
+  align-items: start;
+}
+.theme-card--wide .theme-card-media {
+  position: relative;
+  z-index: 0;
+  height: auto;
+}
+.theme-card--wide .theme-wide-content {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
 }
 
 .btn-theme-call:hover {
