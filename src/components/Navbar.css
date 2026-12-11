@@ -107,8 +107,20 @@
   :root { --nav-h: 144px !important; }
   .nav-inner { min-height: 114px; }
 }
+
 @media (max-width: 680px) {
   .announcement-bar { display: block !important; }
   :root { --nav-h: 104px !important; }
   .navbar { height: auto; }
+}
+
+/* Slow down the top announcement ticker (style.css untouched) */
+.announcement-track {
+  animation-duration: 90s !important;
+}
+@media (max-width: 900px) {
+  .announcement-track { animation-duration: 78s !important; }
+}
+@media (max-width: 600px) {
+  .announcement-track { animation-duration: 66s !important; }
 }
