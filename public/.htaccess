@@ -1,0 +1,11 @@
+# Hosting: Hostinger shared hosting (Apache/LiteSpeed)
+# www.rabathall.com -> https://rabathall.com (301, one canonical host for Google)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  RewriteCond %{HTTP_HOST} ^www\.rabathall\.com$ [NC]
+  RewriteRule ^ https://rabathall.com%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# Serve index.html for the folder root
+DirectoryIndex index.html
