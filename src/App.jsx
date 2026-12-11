@@ -19,6 +19,10 @@ import ServicesPage from './pages/ServicesPage.jsx';
 import MenuPage from './pages/MenuPage.jsx';
 import ReservePage from './pages/ReservePage.jsx';
 import ReviewsPage from './pages/ReviewsPage.jsx';
+import AboutPage from './pages/AboutPage.jsx';
+import ContactPage from './pages/ContactPage.jsx';
+import TermsPage from './pages/TermsPage.jsx';
+import PrivacyPage from './pages/PrivacyPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 
 const PAGE_TITLES = {
@@ -32,6 +36,10 @@ const PAGE_TITLES = {
   '/hallplan': 'Hall Blueprint & Capacity — Rabat Hall',
   '/reserve': 'Reserve Your Event Date — Rabat Hall',
   '/reviews': 'Client Reviews & Verified Wedding Stories — Rabat Hall',
+  '/about': 'About Rabat Banquet Hall — Lahore',
+  '/contact': 'Contact Rabat Banquet Hall — Lahore',
+  '/terms': 'Terms of Service — Rabat Banquet Hall',
+  '/privacy': 'Privacy Policy — Rabat Banquet Hall',
   '/admin': 'Reviews Admin — Rabat Banquet Hall',
 };
 
@@ -95,6 +103,10 @@ export default function App() {
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/reserve" element={<ReservePage />} />
           <Route path="/reviews" element={<ReviewsPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

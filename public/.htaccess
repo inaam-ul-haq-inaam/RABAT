@@ -5,7 +5,16 @@
 
   RewriteCond %{HTTP_HOST} ^www\.rabathall\.com$ [NC]
   RewriteRule ^ https://rabathall.com%{REQUEST_URI} [R=301,L]
+
+  # Serve a Markdown version to agents that ask for it
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteRule ^$ /index.md [L]
 </IfModule>
 
 # Serve index.html for the folder root
 DirectoryIndex index.html
+
+# Advertise llms.txt and Markdown alternate to agents
+<IfModule mod_headers.c>
+  Header set Link "</llms.txt>; rel=\"alternate\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\""
+</IfModule>

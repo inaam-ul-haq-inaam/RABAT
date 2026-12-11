@@ -24,10 +24,67 @@
        exactly as they do in the original site. -->
   <link rel="stylesheet" href="/css/style.css">
   <link rel="icon" type="image/svg+xml" href="/emblem.svg">
+  <!-- Structured data for search engines and AI agents -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://rabathall.com/#website",
+        "url": "https://rabathall.com/",
+        "name": "Rabat Banquet Hall",
+        "description": "Moroccan-accented wedding and banquet venue in Lahore, Pakistan."
+      },
+      {
+        "@type": "LocalBusiness",
+        "@id": "https://rabathall.com/#business",
+        "name": "Rabat Banquet Hall",
+        "alternateName": "Rabat by Time & Taste Catering",
+        "description": "Lahore's premier Moroccan-accented palace for royal Barats, Walimas, and distinguished corporate banquets. Hall 16 at Garrison Golf & Country Club.",
+        "url": "https://rabathall.com/",
+        "telephone": "+923017130942",
+        "email": "info@rabathall.com",
+        "priceRange": "$$",
+        "image": "https://rabathall.com/images/pavilion/rabat_grand_hall_hero_1790426090821.webp",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Saadat Farooq Rd, Area Garrison",
+          "addressLocality": "Lahore",
+          "postalCode": "54000",
+          "addressCountry": "PK"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 31.5204,
+          "longitude": 74.3587
+        },
+        "sameAs": [
+          "https://instagram.com/rabatbanquethall"
+        ],
+        "openingHoursSpecification": {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+          "opens": "09:00",
+          "closes": "23:00"
+        }
+      }
+    ]
+  }
+  </script>
   <!-- Served from /public: robots.txt and sitemap.xml for search engines. -->
 </head>
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <noscript>
+      <main>
+        <h1>Rabat Banquet Hall — Lahore's Premier Moroccan Wedding Venue</h1>
+        <p>Rabat Banquet Hall is a Moroccan-accented wedding and banquet venue in Lahore, Pakistan (Hall 16, Garrison Golf &amp; Country Club, Saddar Town). Catering by Time &amp; Taste. Ideal for Barat, Walima, Mehndi, Nikkah and corporate events.</p>
+        <p>Contact: <a href="tel:+923017130942">+92 301 7130942</a> · <a href="mailto:info@rabathall.com">info@rabathall.com</a></p>
+        <p><a href="https://rabathall.com/#/about">About</a> · <a href="https://rabathall.com/#/contact">Contact</a> · <a href="https://rabathall.com/#/terms">Terms</a> · <a href="https://rabathall.com/#/privacy">Privacy</a></p>
+      </main>
+    </noscript>
+  </div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

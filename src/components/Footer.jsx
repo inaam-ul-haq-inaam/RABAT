@@ -335,11 +335,13 @@ export default function Footer() {
         </div>
         <div className="r-bottom-right">
           <div className="r-legal-links">
-            <Link to="/">Privacy Policy</Link>
+            <Link to="/privacy">Privacy Policy</Link>
             <span className="r-pipe">|</span>
-            <Link to="/">Terms of Service</Link>
+            <Link to="/terms">Terms of Service</Link>
             <span className="r-pipe">|</span>
-            <Link to="/">Sitemap</Link>
+            <Link to="/about">About</Link>
+            <span className="r-pipe">|</span>
+            <Link to="/contact">Contact</Link>
             <span className="r-pipe">|</span>
             <Link to="/admin" className="footer-admin-link" title="Owner / staff login">
               <Lock size={12} aria-hidden="true" /> Admin Login

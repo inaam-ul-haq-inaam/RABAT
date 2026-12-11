@@ -1,0 +1,13 @@
+{
+  "name": "Rabat Banquet Hall",
+  "version": "1.0.0",
+  "description": "Moroccan-accented banquet and wedding venue in Lahore. Information about halls, menus, services, reservations and reviews.",
+  "endpoint": "https://rabathall.com/",
+  "capabilities": {
+    "tools": true,
+    "resources": true
+  },
+  "contact": {
+    "email": "info@rabathall.com"
+  }
+}
